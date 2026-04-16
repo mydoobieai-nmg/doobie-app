@@ -1,27 +1,44 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;700;900&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --green: #c8e6a0;
+  --green-mid: #a8d46e;
+  --green-deep: #7ab84a;
+  --orange: #f5c87a;
+  --orange-deep: #e8a03a;
+  --purple: #c4a8e0;
+  --purple-deep: #9070c0;
+  --smoke: #f0ede8;
+  --cream: #faf8f4;
+  --dark: #2c2438;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--cream);
+  color: var(--dark);
+  font-family: 'DM Sans', sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+.logo-text {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 900;
+  text-shadow: 2px 2px 0 #e8a03a;
+  color: var(--dark);
+}
+
+.font-display {
+  font-family: 'Nunito', sans-serif;
 }

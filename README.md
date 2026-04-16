@@ -1,36 +1,89 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Doobie — Your AI companion for high-intent living
 
-## Getting Started
+Landing page + waitlist for Doobie. Built with Next.js 14 App Router, TypeScript, Tailwind CSS, and Supabase.
 
-First, run the development server:
+## Setup
+
+### 1. Clone and install
+
+```bash
+git clone <repo-url>
+cd doobie-app
+npm install
+```
+
+### 2. Add environment variables
+
+```bash
+cp .env.local.example .env.local
+```
+
+Open `.env.local` and fill in your Supabase credentials:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
+```
+
+You can find these in your Supabase project under **Settings → API**.
+
+### 3. Create the database table
+
+In your Supabase dashboard, go to **SQL Editor** and run the contents of `sql/schema.sql`.
+
+This creates the `waitlist` table with:
+- `id` — UUID primary key
+- `email` — unique text (prevents duplicate signups)
+- `created_at` — timestamp with timezone
+- `source` — tracks which form the signup came from (`hero` or `banner`)
+
+Row-level security is enabled so only the anon key can insert, and only authenticated users can read.
+
+### 4. Run locally
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 5. Deploy to Vercel
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npx vercel
+```
 
-## Learn More
+Or connect your GitHub repo in the Vercel dashboard. Add the same environment variables (`NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`) in **Project Settings → Environment Variables**.
 
-To learn more about Next.js, take a look at the following resources:
+## Project structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+app/
+  page.tsx          # Main landing page
+  layout.tsx        # Root layout with metadata
+  globals.css       # CSS variables + Google Fonts import
+  api/
+    waitlist/
+      route.ts      # POST /api/waitlist — email validation + Supabase insert
+components/
+  EmailForm.tsx     # Shared email form (hero + banner variants)
+lib/
+  supabase.ts       # Supabase client singleton
+sql/
+  schema.sql        # Run this in Supabase SQL editor
+.env.local.example  # Environment variable template
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## API
 
-## Deploy on Vercel
+`POST /api/waitlist`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```json
+{ "email": "user@example.com", "source": "hero" }
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Responses:
+- `201` — `{ success: true, message: "You're on the list!" }`
+- `400` — `{ error: "Please enter a valid email address." }`
+- `409` — `{ error: "You're already on the list! We'll be in touch." }`
+- `500` — `{ error: "Something went wrong. Please try again." }`
